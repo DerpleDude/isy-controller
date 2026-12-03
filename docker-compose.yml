@@ -1,0 +1,15 @@
+services:
+  isy-controller:
+    build: .
+    image: nandordocker/isy-controller:latest
+    # ISY_URL, ISY_USER, ISY_PASSWORD are read at runtime; they are never copied into the image.
+    # Also set TZ there (e.g. TZ=America/New_York) so backup names and logs use local time.
+    env_file: .env
+    ports:
+      # Bound to this machine only: anyone who can open the page can control the house.
+      # Change to "5080:8080" to reach it from other devices on your LAN.
+      - "127.0.0.1:5080:8080"
+    volumes:
+      # program backups taken before every change, kept on the host
+      - ./data:/app/data
+    restart: unless-stopped

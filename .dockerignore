@@ -1,0 +1,10 @@
+# never bake credentials into the image; compose passes them at runtime
+.env
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+server/wwwroot/
+admin.jnlp
+.git/
+data/

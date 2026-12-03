@@ -1,0 +1,15 @@
+.env
+bin/
+obj/
+node_modules/
+web/dist/
+server/wwwroot/
+*.user
+.vs/
+data/
+web/tsconfig.tsbuildinfo
+# Universal Devices' own files: kept locally, not published. The controller serves the
+# contract files itself (see README), and admin.jnlp is UDI's original launcher.
+admin.jnlp
+docs/isy-api/*.ws
+docs/isy-api/*.xsd
