@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
-import { useDebounced, useIsyEvents, useLoader } from '../hooks'
+import { hashParam, useDebounced, useIsyEvents, useLoader } from '../hooks'
 import { Chevron, ConfirmDialog, LoadState, PageHeader, useAction } from '../components/ui'
 import { ProgramView, type Lookup } from '../components/ProgramView'
 import { ProgramEditor, type EditorRefs } from '../components/ProgramEditor'
@@ -22,8 +22,10 @@ export default function ProgramsPage() {
   const status = useLoader(api.programs)
   const defs = useLoader(api.programDefinitions)
   const refs = useLoader(loadLookupData)
-  const [view, setView] = useState<'details' | 'summary'>('details')
-  const [selected, setSelected] = useState<string>()
+  // deep links: #/programs?select=<hex id>&view=summary&edit=1
+  const [view, setView] = useState<'details' | 'summary'>(() => (hashParam('view') === 'summary' ? 'summary' : 'details'))
+  const [selected, setSelected] = useState<string | undefined>(() => hashParam('select'))
+  const editOnLoad = useRef(hashParam('edit') === '1')
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const [query, setQuery] = useState('')
   // editing: an existing program id, or a new program/folder draft
@@ -87,6 +89,14 @@ export default function ProgramsPage() {
       programs: [...entries.values()].map((e) => ({ id: e.id, name: e.name, isFolder: e.isFolder })),
     }
   }, [refs.data, entries])
+
+  useEffect(() => {
+    const def = selected ? defs.data?.programs.find((p) => p.id === selected) : undefined
+    if (editOnLoad.current && def && refs.data) {
+      editOnLoad.current = false
+      setEditing({ def, isNew: false })
+    }
+  }, [defs.data, refs.data, selected])
 
   const startNew = (isFolder: boolean) => {
     const sel = selected ? entries.get(selected) : undefined

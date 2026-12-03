@@ -47,3 +47,8 @@ export function useDebounced(fn: () => void, ms: number) {
     timer.current = window.setTimeout(() => fnRef.current(), ms)
   }, [ms])
 }
+
+/** Reads a deep-link parameter from the hash, e.g. #/programs?select=000E&edit=1. */
+export function hashParam(name: string): string | undefined {
+  return new URLSearchParams(window.location.hash.split('?')[1] ?? '').get(name) ?? undefined
+}

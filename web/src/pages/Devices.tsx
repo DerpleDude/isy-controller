@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
-import { useDebounced, useIsyEvents, useLoader } from '../hooks'
+import { hashParam, useDebounced, useIsyEvents, useLoader } from '../hooks'
 import { Chevron, LoadState, PageHeader, PromptDialog, useAction } from '../components/ui'
 import { AddDeviceDialog } from '../components/AddDevice'
 import { DeviceSettings, FolderSelect, RenameButton, SceneEditor, SceneHeaderActions } from '../components/DeviceEditors'
@@ -36,7 +36,15 @@ const isOn = (n: IsyNode) => levelPct(n) > 0
 export default function DevicesPage() {
   const { data, setData, error, loading, reload } = useLoader(api.nodes)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
-  const [selected, setSelected] = useState<string>()
+  // deep links: #/devices?select=n:<address>|s:<scene>&expand=all
+  const [selected, setSelected] = useState<string | undefined>(() => hashParam('select'))
+  const expandAll = useRef(hashParam('expand') === 'all')
+  useEffect(() => {
+    if (data && expandAll.current) {
+      expandAll.current = false
+      setExpanded(new Set(data.folders.map((f) => f.address)))
+    }
+  }, [data])
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'all' | 'devices' | 'scenes' | 'problems'>('all')
   const reloadSoon = useDebounced(reload, 800)

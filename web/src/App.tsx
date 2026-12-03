@@ -15,7 +15,7 @@ const pages = {
 type PageKey = keyof typeof pages
 
 const currentPage = (): PageKey => {
-  const key = window.location.hash.replace('#/', '') as PageKey
+  const key = window.location.hash.replace('#/', '').split('?')[0] as PageKey
   return key in pages ? key : 'devices'
 }
 

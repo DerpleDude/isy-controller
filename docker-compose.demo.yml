@@ -1,0 +1,20 @@
+# Try isy-controller without a controller: a pretend ISY with a made-up home.
+#   docker compose -f docker-compose.demo.yml up
+# then open http://localhost:5090. Commands work; edits to programs, backups and restores are not kept.
+services:
+  demo-isy:
+    image: node:24-alpine
+    command: node /demo/server.mjs
+    volumes:
+      - ./tools/demo-isy:/demo:ro
+  isy-controller:
+    build: .
+    image: nandordocker/isy-controller:latest
+    depends_on: [demo-isy]
+    environment:
+      ISY_URL: http://demo-isy:9080
+      ISY_USER: demo
+      ISY_PASSWORD: demo
+      TZ: America/New_York
+    ports:
+      - "127.0.0.1:5090:8080"

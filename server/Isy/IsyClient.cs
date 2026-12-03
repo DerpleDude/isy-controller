@@ -669,15 +669,23 @@ public sealed partial class IsyClient(
         {
             using var probe = makeRequest();
             var isPost = probe.Method != HttpMethod.Get;
-            if (isPost)
-            {
-                await PostLock.WaitAsync(ct);
-                var wait = _lastPostFinished + (postGap ?? PostGap) - DateTime.UtcNow;
-                if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
-            }
-            await Gate.WaitAsync(ct);
+            // Every wait happens inside the try, and the finally releases only what was taken: a request
+            // cancelled while queued (browser reload) must never leave PostLock held, or every later
+            // POST (all SOAP calls) would wait forever.
+            var postLocked = false;
+            var gateTaken = false;
             try
             {
+                if (isPost)
+                {
+                    await PostLock.WaitAsync(ct);
+                    postLocked = true;
+                    var wait = _lastPostFinished + (postGap ?? PostGap) - DateTime.UtcNow;
+                    if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
+                }
+                await Gate.WaitAsync(ct);
+                gateTaken = true;
+
                 using var req = makeRequest();
                 var client = req.Method == HttpMethod.Get ? http : clients.CreateClient(FreshConnectionClient);
                 using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -699,8 +707,8 @@ public sealed partial class IsyClient(
             }
             finally
             {
-                Gate.Release();
-                if (isPost)
+                if (gateTaken) Gate.Release();
+                if (postLocked)
                 {
                     _lastPostFinished = DateTime.UtcNow;
                     PostLock.Release();

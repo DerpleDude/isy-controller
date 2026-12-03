@@ -6,6 +6,25 @@ the whole thing runs as one Docker container.
 
 Not affiliated with or endorsed by Universal Devices. Built and tested against an ISY994i on firmware 5.3.2.
 
+![Devices and scenes with live status and device settings](docs/screenshots/devices.png)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/programs.png" alt="Program viewer showing If / Then / Else"><br><sub>Programs: the full If / Then / Else, with real names</sub></td>
+    <td><img src="docs/screenshots/program-editor.png" alt="Program editor editing a schedule"><br><sub>Program editor: click any line to change it</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/scene.png" alt="Scene members and responder levels"><br><sub>Scenes: members and per-responder levels</sub></td>
+    <td><img src="docs/screenshots/add-device.png" alt="Add Insteon device dialog"><br><sub>Add devices by address or linking mode</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/system.png" alt="System page with backup and restore"><br><sub>System info, backup &amp; restore</sub></td>
+    <td><img src="docs/screenshots/devices-dark.png" alt="Dark theme"><br><sub>Follows the system's light / dark theme</sub></td>
+  </tr>
+</table>
+
+Screenshots use the built-in demo controller and its made-up home (see below).
+
 ## What it does
 
 | Area | Features |
@@ -45,6 +64,20 @@ of its own yet). To reach it from other devices, change the mapping in `docker-c
 
 Backups are kept in `./data` on the host.
 
+## Try it without a controller
+
+`tools/demo-isy` is a pretend ISY with a made-up home (devices, scenes, programs, variables, live events):
+
+```
+docker compose -f docker-compose.demo.yml up
+```
+
+Then open http://localhost:5090. Device commands work and update live; program edits, backups and restores are
+accepted but not kept.
+
+Pages can be linked directly, e.g. `#/devices?expand=all&select=n:1A%202B%203C%201`,
+`#/devices?select=s:23001` (a scene) or `#/programs?select=000E&edit=1`.
+
 ## Develop
 
 ```
@@ -66,6 +99,7 @@ The version shown in the app comes from `VERSION`.
 | `web/src/pages`, `web/src/components` | The UI |
 | `docs/isy-api/console-protocol.md` | How the original console talks to the controller where UDI's published API doesn't cover it |
 | `docs/feature-inventory.md` | Every feature of the original console, with the controller call behind it |
+| `tools/demo-isy/server.mjs` | Pretend controller for demos and screenshots (no dependencies) |
 
 ## About the protocol notes
 
